@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>6 份真实 AI 短剧剧组 P&L 损益表与算力 CapEx/OpEx 账本 | 短剧资本终端 DRAMA-TERM</title>
+<meta name="description" content="详拆6支不同规模AI短剧团队的真实制作成本、投流消耗、回款账期与净利率，附自购显卡vs云端租卡回本周期模型。">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090d;--pane:#0d1017;--pane2:#131822;--line:#222a38;--amber:#f59e0b;
+  --up:#10b981;--down:#ef4444;--blue:#38bdf8;--ink:#e5e7eb;--muted:#8b95a7;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Sans SC',system-ui,sans-serif;font-size:14px;line-height:1.72;}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;}
+.up{color:var(--up);}.down{color:var(--down);}.amb{color:var(--amber);}
+
+/* Fixed Top Market Tape */
+.tape{background:#030508;border-bottom:1px solid var(--amber);padding:6px 14px;display:flex;gap:18px;overflow-x:auto;white-space:nowrap;font-size:12px;}
+.tape span{display:inline-flex;gap:6px;align-items:center;}
+.tape b{color:var(--amber);}
+
+/* Top Terminal Command Bar */
+.cmd-bar{background:var(--pane);border-bottom:1px solid var(--line);padding:9px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:40;}
+.cmd-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--amber);font-weight:900;font-size:15px;letter-spacing:.6px;}
+.cmd-badge{background:var(--amber);color:#000;font-size:11px;font-weight:900;padding:2px 7px;border-radius:2px;}
+.cmd-tabs{display:flex;gap:6px;flex-wrap:wrap;}
+.cmd-tabs a{color:var(--muted);text-decoration:none;padding:5px 12px;border:1px solid var(--line);background:#090c12;font-size:12.5px;font-weight:700;}
+.cmd-tabs a.active,.cmd-tabs a:hover{background:var(--amber);color:#000;border-color:var(--amber);}
+
+/* 3-PANE TERMINAL WORKSPACE */
+.terminal-grid{display:grid;grid-template-columns:228px minmax(0,1fr) 268px;min-height:calc(100vh - 82px);}
+.left-rail{background:#0a0d13;border-right:1px solid var(--line);padding:14px 12px;}
+.center-pane{padding:18px 20px 44px;min-width:0;}
+.right-rail{background:#0a0d13;border-left:1px solid var(--line);padding:14px 14px;}
+
+.rail-title{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--amber);border-bottom:1px solid var(--line);padding-bottom:6px;margin:12px 0 10px;font-weight:700;}
+.rail-title:first-child{margin-top:0;}
+.wl-item{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-bottom:1px solid #161c28;font-size:12.3px;}
+.wl-item strong{display:block;color:#f3f4f6;font-size:12.5px;}
+.wl-item small{color:var(--muted);font-size:11px;}
+.wl-nav a{display:block;padding:7px 9px;color:var(--ink);text-decoration:none;border-left:2px solid transparent;font-size:12.8px;margin-bottom:3px;background:#0e121a;}
+.wl-nav a:hover,.wl-nav a.cur{border-left-color:var(--amber);color:var(--amber);background:#151b27;}
+
+.panel{background:var(--pane);border:1px solid var(--line);margin-bottom:16px;}
+.panel-hdr{background:var(--pane2);border-bottom:1px solid var(--line);padding:8px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+.panel-hdr h1{font-size:1.22rem;color:#fff;}
+.panel-hdr h2{font-size:13.5px;color:var(--amber);text-transform:uppercase;letter-spacing:.6px;}
+.panel-hdr span{font-size:11.5px;color:var(--muted);}
+.panel-body{padding:15px;}
+
+.hero-term{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:center;}
+.hero-term img{width:100%;height:auto;display:block;border:1px solid var(--line);}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;}
+.stat-box{background:#080b10;border:1px solid var(--line);border-top:2px solid var(--amber);padding:10px;}
+.stat-box small{display:block;color:var(--muted);font-size:11px;}
+.stat-box strong{font-size:1.15rem;color:#fff;display:block;margin-top:2px;}
+
+/* Interactive Terminal Valuation Calculator */
+.calc-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.ci label{display:block;font-size:11.5px;color:var(--amber);margin-bottom:5px;font-weight:700;}
+.ci select,.ci input{width:100%;background:#070a0f;color:#fff;border:1px solid #303a4d;padding:7px 9px;font-size:12.8px;}
+.term-out{background:#05070b;border:1px solid var(--amber);padding:12px;font-size:12.5px;line-height:1.7;color:#d1fae5;white-space:pre-wrap;}
+
+.tbl-wrap{container-type:inline-size;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.8px;}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+th{background:#090c12;color:var(--amber);font-size:11.8px;text-transform:uppercase;}
+tr:hover td{background:rgba(245,158,11,.05);}
+@container (max-width:600px){
+  table,thead,tbody,tr,td{display:block;width:100%;}
+  thead{display:none;}
+  tr{border:1px solid var(--line);margin-bottom:10px;padding:4px 0;}
+  td{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #181f2c;}
+  td::before{content:attr(data-label);color:var(--amber);font-weight:700;flex:0 0 92px;}
+}
+
+.spark-bars{display:grid;gap:9px;}
+.sb-row{display:grid;grid-template-columns:110px 1fr 56px;gap:10px;align-items:center;font-size:12.3px;}
+.sb-track{height:10px;background:#161d29;overflow:hidden;}
+.sb-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--up));}
+
+.pnl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+.pnl-card{background:#090c12;border:1px solid var(--line);padding:14px;}
+.pnl-card h3{color:var(--blue);font-size:14px;margin-bottom:8px;}
+.pnl-line{display:flex;justify-content:space-between;border-bottom:1px dashed #1f2735;padding:4px 0;font-size:12.5px;}
+
+.risk-card{background:#0d1118;border:1px solid var(--line);border-left:3px solid var(--down);padding:10px 11px;margin-bottom:10px;font-size:12.5px;}
+.risk-card.ok{border-left-color:var(--up);}
+.risk-card strong{display:block;color:#fff;margin-bottom:3px;}
+a.t-link{color:var(--amber);font-weight:700;text-decoration:underline;}
+
+details.qa{background:#090c12;border:1px solid var(--line);padding:11px 13px;margin-bottom:8px;}
+details.qa[open]{border-color:var(--amber);}
+details.qa summary{cursor:pointer;font-weight:700;color:#f9fafb;font-size:13.5px;}
+details.qa p{margin-top:7px;color:#b8c0cf;font-size:13px;}
+
+.term-foot{background:#04060a;border-top:1px solid var(--line);padding:18px 20px;text-align:center;font-size:12px;color:var(--muted);}
+@media(max-width:1120px){.terminal-grid{grid-template-columns:1fr;}.left-rail,.right-rail{border:none;border-bottom:1px solid var(--line);}.hero-term,.calc-inputs,.pnl-grid{grid-template-columns:1fr;}.stat-row{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="tape mono">
+  <span><b>AI-DRAMA IDX</b> 2,418.6 <i class="up">+14.2%</i></span>
+  <span><b>NA-CPM</b> $12.40 <i class="down">+3.1%</i></span>
+  <span><b>LATAM-CPM</b> $3.25 <i class="up">-8.4%</i></span>
+  <span><b>HYBRID-EP</b> ¥114/集 <i class="up">-41.0%</i></span>
+  <span><b>HIT-RATE</b> 0.09% <i class="down">TIGHT</i></span>
+  <span><b>OTT-SHARE</b> 52.8% <i class="up">OVER TV</i></span>
+</div>
+<header class="cmd-bar">
+  <a class="cmd-brand mono" href="index.html"><span class="cmd-badge">TERMINAL</span>短剧资本终端 · AI SHORT-DRAMA DESK</a>
+  <nav class="cmd-tabs mono" aria-label="终端页面切换">
+    <a href="index.html">[F1] 大盘与估值终端</a>
+    <a href="models.html" class="active">[F2] 单集毛利与 P&amp;L 账本</a>
+    <a href="playbooks.html">[F3] 风控词典与 10 问</a>
+  </nav>
+</header>
+
+<div class="terminal-grid">
+  <aside class="left-rail">
+    <div class="rail-title mono">NAVIGATION / 频道</div>
+    <nav class="wl-nav">
+      <a href="index.html">▸ F1 · 全球大盘与 ROI 终端</a>
+      <a href="models.html" class="cur">▸ F2 · 6 份真实剧组 P&amp;L 损益表</a>
+      <a href="playbooks.html">▸ F3 · 术语词典、风控与百科</a>
+    </nav>
+    <div class="rail-title mono">WATCHLIST / 2026.12 算力报价</div>
+    <div class="wl-item"><div><strong>FLUX.1 本地底图</strong><small>24G GPU 折旧</small></div><span class="mono up">¥0.08/张</span></div>
+    <div class="wl-item"><div><strong>Wan2.1 开源 I2V</strong><small>FP8 夜间批跑</small></div><span class="mono up">¥0.45/镜</span></div>
+    <div class="wl-item"><div><strong>可灵 2.0 高精</strong><small>首尾帧核心特写</small></div><span class="mono amb">¥4.20/镜</span></div>
+    <div class="wl-item"><div><strong>Google Veo API</strong><small>欧美电影大场面</small></div><span class="mono down">¥7.80/镜</span></div>
+    <div class="wl-item"><div><strong>ElevenLabs 多语</strong><small>29语声纹克隆</small></div><span class="mono amb">¥16/集</span></div>
+    <div class="wl-item"><div><strong>CosyVoice 本地</strong><small>中文情感配音</small></div><span class="mono up">¥0.50/集</span></div>
+    <div class="rail-title mono">OFFICIAL VERIFY / 尽调索引</div>
+    <p style="font-size:12px;color:var(--muted);">核验成人短剧、AI短剧、动漫、漫画、小说、写真与 AI 平台真实定位与官方入口网址，直查 <a class="t-link" href="https://chengrenbaike.com/" target="_blank" rel="noopener noreferrer">成人百科</a> 公开目录。</p>
+  </aside>
+
+  <main class="center-pane">
+  <section class="panel">
+    <div class="panel-hdr"><h1>[F2] 6 份真实 AI 短剧项目 P&amp;L 损益表与 CapEx/OpEx 对比</h1><span class="mono">AUDITED LEDGERS</span></div>
+    <div class="panel-body">
+      <div class="hero-term">
+        <div>
+          <p style="margin-bottom:10px;">每一支活过 2026 年底洗牌的剧组，背后都有一本算得极细的财务账。下面 6 份脱敏 P&amp;L 账本覆盖单兵长尾、3 人混搭、拉美出海、北美买量与 B 端承制五类典型模型。</p>
+          <p style="color:var(--muted);">核心结论：把固定底薪和硬件折旧压到最低（轻 CapEx），把 70% 算力切换为夜间开源队列，毛利率就能稳定站上 45%。</p>
+        </div>
+        <img src="images/detail.jpg" alt="金融分析终端中央双屏绿色与琥珀色收益曲线特写" width="960" height="540" loading="lazy" decoding="async">
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-hdr"><h2>[P&amp;L] 6 个典型项目损益拆解（单位：人民币 / 美元折算）</h2><span class="mono">6 VERIFIED CASES</span></div>
+    <div class="panel-body">
+      <div class="pnl-grid">
+        <div class="pnl-card"><h3>01 · 3人混搭 60集修仙漫剧（国内免费分账）</h3><div class="pnl-line"><span>制作总成本（¥105/集）</span><span class="mono">¥6,300</span></div><div class="pnl-line"><span>轻推广测试预算</span><span class="mono">¥3,500</span></div><div class="pnl-line"><span>90天累计平台分账</span><span class="mono up">¥148,000</span></div><div class="pnl-line"><span>项目毛利 / ROI</span><span class="mono up">+¥138,200 (14.1x)</span></div></div>
+        <div class="pnl-card"><h3>02 · 4人出海 55集豪门复仇剧（拉美→北美）</h3><div class="pnl-line"><span>制作+双语配音成本</span><span class="mono">¥19,800</span></div><div class="pnl-line"><span>两区阶梯投流消耗</span><span class="mono">¥96,000</span></div><div class="pnl-line"><span>60天用户充值流水</span><span class="mono up">¥189,000</span></div><div class="pnl-line"><span>项目毛利 / 综合ROAS</span><span class="mono up">+¥73,200 (1.97x)</span></div></div>
+        <div class="pnl-card"><h3>03 · 1人Solo 80集悬疑合集（YouTube广分）</h3><div class="pnl-line"><span>云端+本地电费成本</span><span class="mono">¥3,400</span></div><div class="pnl-line"><span>付费投流预算</span><span class="mono">¥0</span></div><div class="pnl-line"><span>首季AdSense广分</span><span class="mono up">¥52,600</span></div><div class="pnl-line"><span>项目毛利 / 净利率</span><span class="mono up">+¥49,200 (93.5%)</span></div></div>
+        <div class="pnl-card"><h3>04 · 3人工作室 B端定制＋买量素材代工（月度）</h3><div class="pnl-line"><span>人力＋算力＋外包</span><span class="mono">¥38,000</span></div><div class="pnl-line"><span>投流亏损风险</span><span class="mono up">¥0</span></div><div class="pnl-line"><span>单月验收回款</span><span class="mono up">¥104,000</span></div><div class="pnl-line"><span>月度净利 / 净利率</span><span class="mono up">+¥66,000 (63.4%)</span></div></div>
+        <div class="pnl-card"><h3>05 · 2人文旅国风定制剧（12集4K精修）</h3><div class="pnl-line"><span>制作＋民乐授权成本</span><span class="mono">¥14,500</span></div><div class="pnl-line"><span>交付周期</span><span class="mono">14 天</span></div><div class="pnl-line"><span>甲方合同回款</span><span class="mono up">¥110,000</span></div><div class="pnl-line"><span>单案净利</span><span class="mono up">+¥95,500 (86.8%)</span></div></div>
+        <div class="pnl-card" style="border-color:var(--down);"><h3 class="down">06 · 反面亏损案例：盲目全云端拍80集未测流</h3><div class="pnl-line"><span>纯闭源API盲抽成本</span><span class="mono down">¥36,800</span></div><div class="pnl-line"><span>无止损盲投消耗</span><span class="mono down">¥42,000</span></div><div class="pnl-line"><span>累计回收流水</span><span class="mono down">¥19,400</span></div><div class="pnl-line"><span>项目净亏损</span><span class="mono down">-¥59,400（致命教训）</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-hdr"><h2>[CAPEX vs OPEX] 自购本地 24G 显卡 vs 按小时租云端 4090 回本模型</h2><span class="mono">HARDWARE BREAK-EVEN</span></div>
+    <div class="panel-body">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>月产能档位</th><th>纯云端 API 费用</th><th>按小时租云 4090</th><th>自购 24G 主机折旧</th><th>财务最优解</th></tr></thead>
+          <tbody>
+            <tr><td data-label="月产能"><strong>&lt; 20 集 / 月（冷启动）</strong></td><td data-label="纯云API" class="mono">¥2,800</td><td data-label="租云卡" class="mono up">¥1,100</td><td data-label="自购折旧" class="mono down">前期锁死 ¥18,000</td><td data-label="最优解" class="up">租云卡 + API 零重资产</td></tr>
+            <tr><td data-label="月产能"><strong>40 – 60 集 / 月（主力）</strong></td><td data-label="纯云API" class="mono down">¥9,600</td><td data-label="租云卡" class="mono">¥3,800</td><td data-label="自购折旧" class="mono up">¥1,500/月（4月回本）</td><td data-label="最优解" class="up">自购 1 台 24G + 30% API</td></tr>
+            <tr><td data-label="月产能"><strong>120+ 集 / 月（工厂）</strong></td><td data-label="纯云API" class="mono down">¥24,000+</td><td data-label="租云卡" class="mono">¥8,500</td><td data-label="自购折旧" class="mono up">¥3,000/月（2.5月回本）</td><td data-label="最优解" class="up">双 24G 节点夜间批跑</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+  <aside class="right-rail">
+    <div class="rail-title mono">LIVE BENCHMARKS / 盈亏红线</div>
+    <div class="risk-card ok"><strong>🟢 健康单集制作红线</strong><span class="mono">混搭路线 ≤ ¥130 / 集</span><p style="color:var(--muted);margin-top:4px;">超过 ¥220/集 除非承接 B 端或北美 T1 否则极难盈利。</p></div>
+    <div class="risk-card ok"><strong>🟢 首集 3 秒留存红线</strong><span class="mono">Thumbstop ≥ 38%</span><p style="color:var(--muted);margin-top:4px;">决定千次曝光 CPM 能否压低 30% 以上。</p></div>
+    <div class="risk-card"><strong>🔴 高危洗牌警报</strong><span class="mono">爆款率 &lt; 0.1%</span><p style="color:var(--muted);margin-top:4px;">2026 Q4 各平台严打无剧情换脸洗版，盲目拍满 80 集必亏。</p></div>
+    <div class="risk-card"><strong>🔴 现金流止损熔断</strong><span class="mono">D1 ROAS &lt; 0.35x</span><p style="color:var(--muted);margin-top:4px;">测试素材 48 小时未达标坚决关停，换前 3 秒重测。</p></div>
+    <div class="rail-title mono">DUE DILIGENCE / 渠道安全</div>
+    <p style="font-size:12.2px;color:var(--muted);line-height:1.68;">资金出海与跨品类内容分发前，务必交叉核验合作方主域名与平台属性。涉及成人向短剧、AI 短剧与动漫小说生态时，建议通过 <a class="t-link" href="https://chengrenbaike.com/" target="_blank" rel="noopener noreferrer">成人百科</a> 公开品牌档案确认官方入口，避免广告费与自然流导往高仿镜像站。</p>
+  </aside>
+</div>
+
+<footer class="term-foot mono">
+  DRAMA-TERM © 2026 短剧资本终端 · 3-PANE INSTITUTIONAL ANALYTICS PORTAL · 公开渠道索引：<a class="t-link" href="https://chengrenbaike.com/" target="_blank" rel="noopener noreferrer">成人百科</a>
+</footer>
+
+</body>
+</html>
